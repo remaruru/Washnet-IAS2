@@ -28,6 +28,11 @@ def _send_otp_email(user, plain_code, purpose):
     if not recipient:
         return
         
+    if settings.DEBUG:
+        print(f"\n==================================================")
+        print(f"[DEV ONLY] Generated OTP for {user.username}: {plain_code}")
+        print(f"==================================================\n")
+        
     subject = 'WASHNET Admin Login OTP' if purpose == AdminOTP.PurposeChoices.LOGIN else 'WASHNET Admin Security Code'
     body = (
         f'Hi {user.username},\n\n'
@@ -40,8 +45,8 @@ def _send_otp_email(user, plain_code, purpose):
 
     brevo_api_key = getattr(settings, 'BREVO_API_KEY', None)
     
-    if brevo_api_key and not settings.DEBUG:
-        # Production: Use Brevo HTTP API (Bypasses Render's port 587 block)
+    if brevo_api_key:
+        # Use Brevo HTTP API
         url = "https://api.brevo.com/v3/smtp/email"
         
         # Extract plain email from "Name <email@domain.com>"
